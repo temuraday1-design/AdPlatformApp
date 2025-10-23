@@ -1,20 +1,34 @@
 package com.example.adplatformapp
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.room.Room
 
 class MainActivity : AppCompatActivity() {
+
+    // Room дерекқоры қолжетімді барлық фрагменттерге
+    lateinit var db: AppDatabase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+        setContentView(R.layout.activity_main) // activity_main.xml ішінде fragmentContainer болуы керек
+
+        // Room дерекқорын инициализациялау
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "social_database"
+        ).build()
+
+        // Бастапқы фрагмент – Login
+        openFragment(LoginFragment())
+    }
+
+    // Фрагменттерді ауыстыруға арналған функция
+    fun openFragment(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment) // activity_main.xml-де FrameLayout немесе FragmentContainerView керек
+            .commit()
     }
 }
